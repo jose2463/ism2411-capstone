@@ -1,19 +1,18 @@
-
 """
 ISM2411 Capstone — Accounting Dataset Analysis
 Author: [Jose Fernandez]
-Date:   [Submission Date]
+Date:   [12-07-2026]
 
 Business Questions:
   1. Which expense categories account for the largest percentage
-     of total company spending?
+     of total company spending? Who were the main vendors involved?
   2. Which month has the highest company spending, and how does
      it compare to the average monthly spending?
   3. Which vendors have the longest average payment times, and
      how do they compare to the company's overall average payment time?
 
 AI Disclosure: Used AI to understand pandas, fix plotting issues,
-understand accounting data, and review code.
+understand accounting data, and revise code.
 """
 
 import pandas as pd
@@ -119,6 +118,7 @@ print(
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 # Question: Which expense categories account for the largest
 # percentage of total company spending?
+# Who were the main vendors involved?
 
 by_category = (
     df.groupby("expense_category")["amount"]
@@ -179,11 +179,31 @@ if not by_category.empty and total_spending > 0:
 
     plt.tight_layout()
 
-    plt.savefig("charts/q1_expenses_by_category.png")
+    plt.savefig("charts/q1_expenses_by_category.png", dpi=150, bbox_inches="tight")
     plt.show()
 
 else:
     print("Unable to calculate spending percentages.")
+
+# Additional analysis: Software spending by vendor
+software = df[df["expense_category"] == "Software"]
+
+software_by_vendor = (
+    software.groupby("vendor")["amount"]
+    .agg(["sum", "count", "mean"])
+    .reset_index()
+    .sort_values("sum", ascending=False)
+)
+
+software_by_vendor.columns = [
+    "vendor",
+    "total_spending",
+    "invoice_count",
+    "average_invoice_amount"
+]
+
+print("\nSoftware spending by vendor:")
+print(software_by_vendor)
 
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
@@ -267,7 +287,7 @@ if not monthly.empty:
     plt.legend()
     plt.tight_layout()
 
-    plt.savefig("charts/q2_monthly_expenses.png")
+    plt.savefig("charts/q2_monthly_expenses.png", dpi=150, bbox_inches="tight")
     plt.show()
 
 
@@ -370,13 +390,13 @@ if not by_vendor.empty:
     plt.legend()
     plt.tight_layout()
 
-    plt.savefig("charts/q3_vendor_payment_times.png")
+    plt.savefig("charts/q3_vendor_payment_times.png", dpi=150, bbox_inches="tight")
     plt.show()
 
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 
-df.to_csv("data/clean_accounting.csv", index=False)
+df.to_csv("data/clean_data.csv", index=False)
 
 print("\nCapstone complete.")
-print("Clean data saved to data/clean_accounting.csv")
+print("Clean data saved to data/clean_data.csv")
